@@ -1,266 +1,915 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
-  <title>오늘 저녁 뭐 먹지?</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍽️ 오늘 저녁 뭐 먹지?</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #fff8ec;
-      font-family: Arial, sans-serif;
-      text-align: center;
-      color: #333;
-    }
+body {
+  margin: 0;
+  background: #fff5f3;
+  color: #493c48;
+  font-family: Arial, sans-serif;
+}
 
-    .container {
-      max-width: 500px;
-      margin: auto;
-      padding: 40px 20px;
-    }
+.container {
+  max-width: 610px;
+  margin: auto;
+  padding: 24px 15px;
+  text-align: center;
+}
 
-    h1 {
-      font-size: 30px;
-      margin-bottom: 10px;
-    }
+h1 {
+  color: #65485d;
+  font-size: 28px;
+}
 
-    p {
-      color: #777;
-    }
+h2 {
+  color: #65485d;
+  font-size: 18px;
+}
 
-    .wheel-container {
-      position: relative;
-      width: 100%;
-      max-width: 350px;
-      margin: 40px auto;
-    }
+.panel {
+  background: #fffdfc;
+  border-radius: 15px;
+  padding: 18px;
+  margin-top: 18px;
+  text-align: left;
+}
 
-    canvas {
-      width: 100%;
-      display: block;
-    }
+select,
+input[type="number"] {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d6c5cf;
+  border-radius: 10px;
+  font-size: 16px;
+}
 
-    .pointer {
-      position: absolute;
-      top: -20px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 40px;
-      color: #ff6347;
-      z-index: 10;
-    }
+button,
+.map-link {
+  border: none;
+  border-radius: 10px;
+  padding: 12px 18px;
+  cursor: pointer;
+  font-weight: bold;
+  text-decoration: none;
+  display: inline-block;
+}
 
-    button {
-      background: #ff6347;
-      color: white;
-      border: none;
-      padding: 15px 35px;
-      font-size: 20px;
-      border-radius: 12px;
-      cursor: pointer;
-      font-weight: bold;
-    }
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
-    button:hover {
-      background: #e5533d;
-    }
+.spin-button {
+  background: #bd627f;
+  color: white;
+  font-size: 18px;
+}
 
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+.small-button {
+  background: #eee3ef;
+  color: #594b64;
+  font-size: 11px;
+  padding: 5px 8px;
+}
 
-    #result {
-      margin-top: 30px;
-      font-size: 24px;
-      font-weight: bold;
-      color: #e5533d;
-      min-height: 40px;
-    }
-  </style>
+.map-link {
+  background: #367a60;
+  color: white;
+}
+
+.wheel-container {
+  position: relative;
+  max-width: 350px;
+  margin: 30px auto;
+}
+
+canvas {
+  width: 100%;
+  display: block;
+}
+
+.pointer {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 35px;
+  color: #ba657e;
+  z-index: 2;
+}
+
+.result {
+  background: #fff0f4;
+  text-align: center;
+}
+
+.result strong {
+  display: block;
+  font-size: 28px;
+  color: #a85073;
+  margin-top: 10px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.history {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.history-item {
+  min-height: 38px;
+  padding: 5px 3px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 15px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 5px;
+  border-radius: 9px;
+  font-size: 12px;
+  cursor: pointer;
+  gap: 4px;
+}
+
+.menu-item span {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.menu-item input[type="checkbox"] {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 0;
+  border: 1px solid #999;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.5);
+  position: relative;
+  cursor: pointer;
+}
+
+.menu-item input:checked::after {
+  content: "✓";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: bold 14px Arial;
+  color: #a85073;
+}
+
+.excluded {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+.pay-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pay-row input {
+  text-align: center;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+#total::-webkit-inner-spin-button,
+#total::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+#total {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.calc-result {
+  background: #e6f3eb;
+  color: #24513d;
+  padding: 18px;
+  border-radius: 12px;
+  text-align: center;
+  margin-top: 15px;
+}
+
+.amount {
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.celebration {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.celebration.show {
+  display: flex;
+}
+
+.winner {
+  position: relative;
+  z-index: 2;
+  background: rgba(255,250,252,0.95);
+  border-radius: 18px;
+  padding: 20px;
+  animation: fadeWinner 3s forwards;
+}
+
+.winner-name {
+  font-size: 28px;
+  font-weight: bold;
+  color: #a85073;
+}
+
+.confetti {
+  position: absolute;
+  width: 8px;
+  height: 13px;
+  animation: burst 1.7s ease-out forwards;
+}
+
+@keyframes fadeWinner {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  20%, 65% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes burst {
+  from {
+    opacity: 1;
+    transform: translate(0,0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--x),var(--y));
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+</style>
 </head>
 
 <body>
 
-  <div class="container">
+<div class="container">
 
-    <h1>🍽️ 오늘 저녁 뭐 먹지?</h1>
+<h1>🍽️ 오늘 저녁 뭐 먹지?</h1>
+<p>23가지 메뉴 중 오늘의 저녁을 골라보세요!</p>
 
-    <p>고민하지 말고 룰렛을 돌려보세요!</p>
+<label for="region">📍 맛집 검색 지역</label>
 
-    <div class="wheel-container">
+<select id="region">
+  <option value="광주광역시">광주 전체</option>
+  <option value="광주 동명동">동명동</option>
+  <option value="광주 충장로">충장로</option>
+  <option value="광주 상무지구">상무지구</option>
+  <option value="광주 수완지구">수완지구</option>
+  <option value="광주 첨단지구">첨단지구</option>
+</select>
 
-      <div class="pointer">▼</div>
+<div class="wheel-container">
 
-      <canvas id="wheel"
-              width="600"
-              height="600">
-      </canvas>
+  <div class="pointer">▼</div>
 
+  <canvas id="wheel" width="700" height="700"></canvas>
+
+  <div class="celebration" id="celebration">
+    <div class="winner">
+      🎉 오늘 저녁 당첨!
+      <div class="winner-name" id="winnerName"></div>
+    </div>
+  </div>
+
+</div>
+
+<button class="spin-button" id="spinBtn">
+🎲 룰렛 돌리기!
+</button>
+
+<p>
+<button class="small-button" id="soundBtn">
+🔊 소리 켜짐
+</button>
+</p>
+
+<section class="panel result">
+  <p id="status">오늘의 메뉴는 무엇일까요?</p>
+  <strong id="picked">🍽️ 두근두근!</strong>
+</section>
+
+<section class="panel" id="mapSection" hidden>
+  <h2>🗺️ 광주 맛집 찾기</h2>
+  <p id="searchQuery"></p>
+
+  <a id="mapLink"
+     class="map-link"
+     target="_blank"
+     rel="noopener noreferrer">
+     네이버 지도에서 맛집 찾기 ↗
+  </a>
+
+  <p>
+    <a id="mapUrl"
+       target="_blank"
+       rel="noopener noreferrer"></a>
+  </p>
+
+  <button class="small-button" id="copyBtn">
+    📋 주소 복사
+  </button>
+</section>
+
+<section class="panel">
+
+  <div class="section-header">
+    <h2>🕒 최근 5번의 룰렛 결과</h2>
+
+    <button class="small-button" id="clearHistory">
+      🗑️ 기록 삭제
+    </button>
+  </div>
+
+  <p style="font-size:10px;text-align:right;">
+    가장 최근 메뉴는 왼쪽입니다
+  </p>
+
+  <div class="history" id="history"></div>
+
+</section>
+
+<section class="panel">
+
+  <div class="section-header">
+    <h2>📋 룰렛 메뉴 목록 · 어제 먹은 메뉴 제외</h2>
+
+    <button class="small-button" id="resetExcluded">
+      ↩️ 제외 초기화
+    </button>
+  </div>
+
+  <p style="font-size:12px;">
+    어제 당첨된 음식은 자동 제외됩니다.
+    직접 체크하거나 해제할 수도 있습니다.
+  </p>
+
+  <div class="menu-grid" id="menuGrid"></div>
+
+  <p id="menuCount"></p>
+
+</section>
+
+<section class="panel">
+
+  <h2>💰 1/N 더치페이 계산기</h2>
+
+  <div class="pay-row">
+
+    <div>
+      <label for="total">💵 총 식사 금액 (원)</label>
+      <input type="number" id="total"
+             min="0" value="60000">
     </div>
 
-    <button id="spinBtn" onclick="spin()">
-      🎲 룰렛 돌리기!
-    </button>
-
-    <div id="result" role="status" aria-live="polite">
-      오늘의 메뉴는 무엇일까요?
+    <div>
+      <label for="people">👥 인원수 (명)</label>
+      <input type="number" id="people"
+             min="1" value="4">
     </div>
 
   </div>
 
-  <script>
-    const canvas = document.getElementById("wheel");
-    const ctx = canvas.getContext("2d");
+  <div class="calc-result">
+    <p>한 사람당 낼 금액 (올림 기준)</p>
+    <div class="amount" id="answer">15,000원</div>
+    <p id="calcDetail"></p>
+  </div>
 
-    const spinBtn = document.getElementById("spinBtn");
-    const result = document.getElementById("result");
+</section>
 
-    const menus = [
-      "🍕 피자",
-      "🍗 치킨",
-      "🍲 마라탕",
-      "🥟 탕수육",
-      "🍔 햄버거",
-      "🥪 샌드위치"
-    ];
+</div>
 
-    const colors = [
-      "#FFCF87",
-      "#FF927A",
-      "#A8D5A2",
-      "#A9C9F3",
-      "#D4B6E8",
-      "#F7B8C8"
-    ];
+<script>
+const names = [
+  "피자","치킨","마라탕","탕수육","햄버거","샌드위치",
+  "김치찜","곱도리탕","보쌈","김치볶음밥","삼겹살",
+  "초밥","쌀국수","파스타","쭈삼","덮밥",
+  "돈까스","제육볶음","떡볶이","찜닭",
+  "후토마키","곱창","월남쌈+샤브샤브"
+];
 
-    const arc = (2 * Math.PI) / menus.length;
+const icons = [
+  "🍕","🍗","🍲","🥟","🍔","🥪",
+  "🥘","🍲","🍖","🍚","🥓",
+  "🍣","🍜","🍝","🌶️","🍛",
+  "🍱","🍖","🌶️","🍗",
+  "🍣","🥩","🥬"
+];
 
-    let rotation = 0;
-    let spinning = false;
+const colors = [
+  "#ffd6df","#d8eefa","#d9f3e4",
+  "#e8ddfa","#ffe5cb","#fce3ef",
+  "#dcead0","#f9d8ca","#d9e6fa",
+  "#f6e8bc","#e5d9f4","#cfece9"
+];
 
-    function drawWheel() {
-      ctx.clearRect(0, 0, 600, 600);
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
 
-      ctx.save();
-      ctx.translate(300, 300);
-      ctx.rotate(rotation);
+const spinBtn = document.getElementById("spinBtn");
 
-      menus.forEach((menu, i) => {
-        const start = -Math.PI / 2
-                    - arc / 2
-                    + i * arc;
+let rotation = 0;
+let spinning = false;
+let selected = -1;
 
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.arc(0, 0, 280, start, start + arc);
-        ctx.closePath();
+let history = JSON.parse(
+  localStorage.getItem("dinner-history") || "[]"
+);
 
-        ctx.fillStyle = colors[i];
-        ctx.fill();
+let excluded = JSON.parse(
+  localStorage.getItem("dinner-excluded") || "[]"
+);
 
-        ctx.strokeStyle = "white";
-        ctx.lineWidth = 4;
-        ctx.stroke();
+let dated = JSON.parse(
+  localStorage.getItem("dinner-dated") || "[]"
+);
 
-        ctx.save();
-        ctx.rotate(start + arc / 2);
+let soundOn = true;
+let audioContext = null;
 
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "#333";
-        ctx.font = "bold 28px Arial";
+function save() {
+  localStorage.setItem(
+    "dinner-history",
+    JSON.stringify(history)
+  );
 
-        ctx.fillText(menu, 175, 0);
+  localStorage.setItem(
+    "dinner-excluded",
+    JSON.stringify(excluded)
+  );
 
-        ctx.restore();
-      });
+  localStorage.setItem(
+    "dinner-dated",
+    JSON.stringify(dated)
+  );
+}
+
+function today() {
+  const d = new Date();
+
+  return (
+    d.getFullYear() + "-" +
+    String(d.getMonth() + 1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0")
+  );
+}
+
+function yesterday() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+
+  return (
+    d.getFullYear() + "-" +
+    String(d.getMonth() + 1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0")
+  );
+}
+
+function autoExcluded() {
+  return dated
+    .filter(item => item.date === yesterday())
+    .map(item => item.id);
+}
+
+function activeMenus() {
+  const auto = autoExcluded();
+
+  return names.map((_,i) => i).filter(i =>
+    !excluded.includes(i) &&
+    !auto.includes(i)
+  );
+}
+
+function drawWheel() {
+  const ids = activeMenus();
+  const n = ids.length;
+
+  ctx.clearRect(0,0,700,700);
+
+  ctx.save();
+  ctx.translate(350,350);
+  ctx.rotate(rotation);
+
+  if (n === 0) {
+    ctx.fillStyle = "#ddd";
+    ctx.beginPath();
+    ctx.arc(0,0,325,0,Math.PI*2);
+    ctx.fill();
+  } else {
+    const arc = 2*Math.PI/n;
+
+    ids.forEach((id,i) => {
+      const start = -Math.PI/2 - arc/2 + i*arc;
 
       ctx.beginPath();
-      ctx.arc(0, 0, 30, 0, 2 * Math.PI);
-      ctx.fillStyle = "white";
+      ctx.moveTo(0,0);
+      ctx.arc(0,0,325,start,start+arc);
+      ctx.closePath();
+
+      ctx.fillStyle = colors[id % colors.length];
       ctx.fill();
 
+      ctx.strokeStyle = "white";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.rotate(start+arc/2);
+
+      ctx.fillStyle = "#333";
+      ctx.textAlign = "center";
+      ctx.font = "bold 20px Arial";
+      ctx.fillText(id+1,240,0);
+
       ctx.restore();
-    }
+    });
+  }
 
-    function spin() {
-      if (spinning) return;
+  ctx.beginPath();
+  ctx.arc(0,0,30,0,Math.PI*2);
+  ctx.fillStyle = "white";
+  ctx.fill();
 
-      spinning = true;
-      spinBtn.disabled = true;
+  ctx.restore();
+}
 
-      result.textContent = "빙글빙글... 🎡";
+function renderMenus() {
+  const grid = document.getElementById("menuGrid");
+  grid.innerHTML = "";
 
-      const selected = Math.floor(
-        Math.random() * menus.length
-      );
+  names.forEach((name,i) => {
+    const label = document.createElement("label");
+    label.className = "menu-item";
 
-      const fullCircle = 2 * Math.PI;
+    label.style.background = colors[i % colors.length];
 
-      const current = (
-        (rotation % fullCircle) + fullCircle
-      ) % fullCircle;
+    const span = document.createElement("span");
+    span.textContent = `${i+1}. ${icons[i]} ${name}`;
 
-      const target = (
-        fullCircle - selected * arc
-      ) % fullCircle;
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
 
-      const delta = (
-        target - current + fullCircle
-      ) % fullCircle;
+    checkbox.checked =
+      excluded.includes(i) || autoExcluded().includes(i);
 
-      const startRotation = rotation;
+    checkbox.disabled = spinning;
 
-      const endRotation =
-        startRotation + fullCircle * 6 + delta;
-
-      const duration = 4200;
-      const startTime = performance.now();
-
-      function animate(now) {
-        const progress = Math.min(
-          (now - startTime) / duration,
-          1
-        );
-
-        const easing =
-          1 - Math.pow(1 - progress, 4);
-
-        rotation =
-          startRotation +
-          (endRotation - startRotation) * easing;
-
-        drawWheel();
-
-        if (progress < 1) {
-          requestAnimationFrame(animate);
-        } else {
-          rotation = target;
-          drawWheel();
-
-          result.textContent =
-            "🎉 오늘 저녁은 " +
-            menus[selected] +
-            "!";
-
-          spinning = false;
-          spinBtn.disabled = false;
-        }
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) {
+        excluded.push(i);
+      } else {
+        excluded = excluded.filter(x => x !== i);
       }
 
-      requestAnimationFrame(animate);
-    }
+      save();
+      drawWheel();
+      renderMenus();
+    });
 
+    label.append(span,checkbox);
+    grid.append(label);
+  });
+
+  const count = activeMenus().length;
+
+  document.getElementById("menuCount").textContent =
+    `현재 ${count}개 메뉴가 참여해요.`;
+
+  spinBtn.disabled = spinning || count === 0;
+}
+
+function renderHistory() {
+  const box = document.getElementById("history");
+  box.innerHTML = "";
+
+  history.slice(0,5).forEach((item,i) => {
+    const card = document.createElement("div");
+    card.className = "history-item";
+    card.style.background = colors[i % colors.length];
+
+    card.textContent = item;
+
+    box.append(card);
+  });
+}
+
+function updateMap() {
+  if (selected < 0) return;
+
+  const region = document.getElementById("region").value;
+  const query = `${region} ${names[selected]} 맛집`;
+
+  const url =
+    "https://map.naver.com/p/search/" +
+    encodeURIComponent(query);
+
+  document.getElementById("searchQuery").textContent = query;
+
+  document.getElementById("mapLink").href = url;
+  document.getElementById("mapUrl").href = url;
+  document.getElementById("mapUrl").textContent = url;
+
+  document.getElementById("mapSection").hidden = false;
+}
+
+document.getElementById("region")
+  .addEventListener("change",updateMap);
+
+document.getElementById("clearHistory")
+  .addEventListener("click", () => {
+    history = [];
+    save();
+    renderHistory();
+  });
+
+document.getElementById("resetExcluded")
+  .addEventListener("click", () => {
+    excluded = [];
+    save();
     drawWheel();
-  </script>
+    renderMenus();
+  });
+
+document.getElementById("copyBtn")
+  .addEventListener("click", async () => {
+    const url = document.getElementById("mapLink").href;
+
+    try {
+      await navigator.clipboard.writeText(url);
+      alert("주소를 복사했어요!");
+    } catch {
+      alert("주소를 직접 복사해 주세요.");
+    }
+  });
+
+function initAudio() {
+  if (!soundOn) return;
+
+  const AC = window.AudioContext || window.webkitAudioContext;
+
+  if (!AC) return;
+
+  if (!audioContext) audioContext = new AC();
+
+  audioContext.resume();
+}
+
+function tone(freq,delay,duration) {
+  if (!soundOn || !audioContext) return;
+
+  const osc = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  const t = audioContext.currentTime + delay;
+
+  osc.frequency.value = freq;
+  osc.type = "triangle";
+
+  gain.gain.setValueAtTime(0.0001,t);
+  gain.gain.exponentialRampToValueAtTime(0.05,t+0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001,t+duration);
+
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+
+  osc.start(t);
+  osc.stop(t+duration);
+}
+
+function spinSound() {
+  const melody = [523,659,784,659,587,698,880,698];
+
+  for (let i=0;i<24;i++) {
+    tone(melody[i%8],i*0.16,0.15);
+  }
+}
+
+function endSound() {
+  tone(784,0,0.22);
+  tone(1047,0.24,0.48);
+}
+
+document.getElementById("soundBtn")
+  .addEventListener("click", () => {
+    soundOn = !soundOn;
+
+    document.getElementById("soundBtn").textContent =
+      soundOn ? "🔊 소리 켜짐" : "🔇 소리 꺼짐";
+  });
+
+function celebrate(id) {
+  const layer = document.getElementById("celebration");
+
+  document.getElementById("winnerName").textContent =
+    `${icons[id]} ${names[id]}`;
+
+  layer.querySelectorAll(".confetti").forEach(e => e.remove());
+
+  layer.classList.remove("show");
+  void layer.offsetWidth;
+  layer.classList.add("show");
+
+  const palette = [
+    "#f4a8bd","#ffcf87","#a5e1d1",
+    "#bcb2ee","#ffe3a6","#b8dafa"
+  ];
+
+  for (let i=0;i<65;i++) {
+    const piece = document.createElement("span");
+
+    piece.className = "confetti";
+    piece.style.left = "50%";
+    piece.style.top = "50%";
+    piece.style.background = palette[i%palette.length];
+
+    piece.style.setProperty("--x",
+      (Math.random()*350-175)+"px");
+
+    piece.style.setProperty("--y",
+      (Math.random()*350-175)+"px");
+
+    layer.append(piece);
+  }
+
+  setTimeout(() => {
+    layer.classList.remove("show");
+  },3000);
+}
+
+spinBtn.addEventListener("click", () => {
+  if (spinning) return;
+
+  const ids = activeMenus();
+  if (!ids.length) return;
+
+  initAudio();
+  spinSound();
+
+  spinning = true;
+  renderMenus();
+
+  const position = Math.floor(Math.random()*ids.length);
+  const chosen = ids[position];
+
+  const full = 2*Math.PI;
+  const arc = full/ids.length;
+
+  const current = ((rotation%full)+full)%full;
+  const target = (full-position*arc)%full;
+  const delta = (target-current+full)%full;
+
+  const start = rotation;
+  const end = start+full*6+delta;
+  const begin = performance.now();
+
+  function animate(now) {
+    const progress = Math.min((now-begin)/4200,1);
+    const easing = 1-Math.pow(1-progress,4);
+
+    rotation = start+(end-start)*easing;
+    drawWheel();
+
+    if (progress<1) {
+      requestAnimationFrame(animate);
+    } else {
+      rotation = target;
+      drawWheel();
+
+      selected = chosen;
+
+      endSound();
+
+      document.getElementById("status").textContent =
+        "🔔 딩동! 오늘 저녁은";
+
+      document.getElementById("picked").textContent =
+        `${icons[chosen]} ${names[chosen]}!`;
+
+      history.unshift(`${icons[chosen]} ${names[chosen]}`);
+      history = history.slice(0,5);
+
+      dated.push({
+        date:today(),
+        id:chosen
+      });
+
+      save();
+      renderHistory();
+      updateMap();
+      celebrate(chosen);
+
+      spinning = false;
+      renderMenus();
+    }
+  }
+
+  requestAnimationFrame(animate);
+});
+
+function calculate() {
+  const total = Number(document.getElementById("total").value);
+  const people = Number(document.getElementById("people").value);
+
+  const answer = document.getElementById("answer");
+  const detail = document.getElementById("calcDetail");
+
+  if (
+    !Number.isSafeInteger(total) ||
+    total < 0 ||
+    !Number.isSafeInteger(people) ||
+    people < 1
+  ) {
+    answer.textContent = "입력값을 확인해 주세요.";
+    detail.textContent = "";
+    return;
+  }
+
+  const base = Math.floor(total/people);
+  const extra = total%people;
+
+  answer.textContent =
+    Math.ceil(total/people).toLocaleString("ko-KR")+"원";
+
+  detail.textContent = extra === 0
+    ? "모두 같은 금액을 내면 됩니다."
+    : `${extra}명은 ${(base+1).toLocaleString()}원, ` +
+      `${people-extra}명은 ${base.toLocaleString()}원`;
+}
+
+document.getElementById("total")
+  .addEventListener("input",calculate);
+
+document.getElementById("people")
+  .addEventListener("input",calculate);
+
+drawWheel();
+renderMenus();
+renderHistory();
+calculate();
+</script>
 
 </body>
 </html>
